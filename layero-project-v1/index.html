@@ -275,5 +275,6 @@ document.getElementById('prev').addEventListener('click',()=>{page--;render()});
 document.getElementById('next').addEventListener('click',()=>{page++;render()});
 document.querySelectorAll('th[data-key]').forEach(th=>th.addEventListener('click',()=>{const key=th.dataset.key;if(sortKey===key)sortDir*=-1;else{sortKey=key;sortDir=1}render()}));
  loadDecorMappings();
+ loadStock().catch(()=>{});
 </script>
 </body></html>
