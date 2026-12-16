@@ -167,6 +167,10 @@ function loadStock(){
      title:p.name,thickness_mm:p.thickness,width_mm:p.width,stock_m:p.quantity,url:p.url,article:p.article,code:p.code
     }));
     return {retrieved_at_utc:payload.updatedAt,region:'Публичный каталог УралПлит',errors_count:0,products};
+   })
+   .catch(error=>{
+    stockPromise=null;
+    throw error;
    });
  }
  return stockPromise;
@@ -277,4 +281,5 @@ document.querySelectorAll('th[data-key]').forEach(th=>th.addEventListener('click
  loadDecorMappings();
  loadStock().catch(()=>{});
 </script>
+<!-- staging-deploy: live-stock-api-retry-2026-12-16 -->
 </body></html>
