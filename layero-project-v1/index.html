@@ -155,13 +155,18 @@ function filtered(){
  .sort((a,b)=>norm(a[sortKey]).localeCompare(norm(b[sortKey]),'ru')*sortDir);
 }
 function cell(value,cls=''){const td=document.createElement('td');td.className=cls;td.textContent=value||'';return td}
+const STOCK_API='https://uralplit-stock-api.snegjod1mc.workers.dev/api/stock';
 function loadStock(){
  if(!stockPromise){
-  stockPromise=fetch('stock-data.json?ts='+Date.now(),{cache:'no-store'})
-   .then(response=>{if(!response.ok)throw new Error('HTTP '+response.status);return response.json()})
-   .then(payload=>{
-    if(!payload||!Array.isArray(payload.products)||!payload.retrieved_at_utc)throw new Error('Некорректный файл остатков');
-    return payload;
+  stockPromise=fetch(STOCK_API,{cache:'no-store'})
+   .then(response=>response.json().then(payload=>({response,payload})))
+   .then(({response,payload})=>{
+    if(!response.ok)throw new Error(payload&&payload.message?payload.message:'HTTP '+response.status);
+    if(!payload||payload.status!=='ok'||!payload.items||!payload.updatedAt)throw new Error('API вернул некорректные или неподтверждённые данные');
+    const products=Object.values(payload.items).flat().map(p=>({
+     title:p.name,thickness_mm:p.thickness,width_mm:p.width,stock_m:p.quantity,url:p.url,article:p.article,code:p.code
+    }));
+    return {retrieved_at_utc:payload.updatedAt,region:'Публичный каталог УралПлит',errors_count:0,products};
    });
  }
  return stockPromise;
